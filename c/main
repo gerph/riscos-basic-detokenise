@@ -28,8 +28,8 @@ int main(int argc,char *argv[])
 {
   FILE *file;
   FILE *out=stdout;
-  unsigned char buffer[256];
-  unsigned char output[512];
+  unsigned char buffer[BASIC_LINE_BUFFER_SIZE];
+  unsigned char output[BASIC_OUTPUT_BUFFER_SIZE];
   int ofs;
   int len;
   int flag=OPT_LINES; /* are we listing line numbers ?*/

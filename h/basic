@@ -14,6 +14,11 @@ extern filelist *files;
 #define OPT_LINES 1
 #define OPT_JOIN 2
 #define OPT_BANNER 4
+
+/* A 255-byte tokenised line can expand by up to 18 bytes per token. */
+#define BASIC_LINE_BUFFER_SIZE 256
+#define BASIC_OUTPUT_BUFFER_SIZE (((BASIC_LINE_BUFFER_SIZE - 4) * 18) + 6)
+
 /* prototypes */
 filelist *addfile(filelist *list,char *name);
 int numtotext(int num,unsigned char *buffer,int ptr);
