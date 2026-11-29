@@ -21,6 +21,22 @@
 static char banner[]="Basic To Text converter v" Module_FullVersionAndDate " [Justin Fletcher]\n";
 static char syntax[]="Syntax: BasToTxt [-h] [-v] [-j] [-l] -i <infile> [-o <outfile>]\n";
 
+static void readbyte(FILE *file, unsigned char *value)
+{
+  int byte=fgetc(file);
+  if (byte==EOF) {
+    fprintf(stderr,"Input is truncated\n");
+    exit(1);
+  }
+  *value=(unsigned char)byte;
+}
+
+static void invalidfile(const char *reason)
+{
+  fprintf(stderr,"Input is not tokenised BASIC: %s\n",reason);
+  exit(1);
+}
+
 /* a global */
 filelist *files=NULL;
 
@@ -97,15 +113,21 @@ int main(int argc,char *argv[])
 
     while (done==0)
     {
-      buffer[0]=fgetc(file);
-      buffer[1]=fgetc(file);
+      readbyte(file,&buffer[0]);
+      readbyte(file,&buffer[1]);
+      if (buffer[0]!=0x0d)
+        invalidfile("invalid line marker");
       if (buffer[1]!=0xff)
       {
-        buffer[2]=fgetc(file);
-        len=(buffer[3]=fgetc(file))-4;
+        readbyte(file,&buffer[2]);
+        readbyte(file,&buffer[3]);
+        if (buffer[3]<4)
+          invalidfile("invalid line length");
+        len=buffer[3]-4;
         ofs=4;
         while (len>0) {
-          buffer[ofs++]=fgetc(file); len--;
+          readbyte(file,&buffer[ofs++]);
+          len--;
         }
         decodeline(buffer,output,flag);
         fprintf(out,"%s\n",output);
