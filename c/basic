@@ -70,7 +70,19 @@ unsigned char *decodeline(unsigned char *line, unsigned char *buffer,int flag)
   {
     token=line[0];
     if (token>0x7E && quote==0) {
-      if ( (token==0xc8) && (line[1]==0x9B) &&
+      if (token==0x8D)
+      {
+        int encoded;
+        int lineno;
+
+        encoded=line[1] << 2;
+        lineno=((encoded & 0xC0) ^ line[2]) |
+               (((line[3] ^ (encoded << 2)) & 0xFF) << 8);
+        ptr=numtotext(lineno,buffer,ptr);
+        line+=4; len-=4;
+        continue;
+      }
+      else if ( (token==0xc8) && (line[1]==0x9B) &&
            ((flag & OPT_JOIN)==OPT_JOIN) )
       {
         unsigned char *n=line+2;   /* the next character */

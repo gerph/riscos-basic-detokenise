@@ -94,7 +94,7 @@ jobs:
       - name: Build bastotxt
         run: |
           cd posix
-          make
+          make test
           cd ..
 
       - name: Rename the file we got
