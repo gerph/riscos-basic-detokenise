@@ -61,6 +61,7 @@ unsigned char *decodeline(unsigned char *line, unsigned char *buffer,int flag)
   int num=0;
   int len=0;
   int quote=0;
+  int expand=1;
   unsigned char token;
   unsigned char *tocopy;
   num=(int)line[1]*256+(int)line[2]; len=line[3]-4; line+=4;
@@ -69,7 +70,7 @@ unsigned char *decodeline(unsigned char *line, unsigned char *buffer,int flag)
   while (len>0)
   {
     token=line[0];
-    if (token>0x7E && quote==0) {
+    if (token>0x7E && quote==0 && expand!=0) {
       if ( (token==0xc8) && (line[1]==0x9B) &&
            ((flag & OPT_JOIN)==OPT_JOIN) )
       {
@@ -104,6 +105,8 @@ unsigned char *decodeline(unsigned char *line, unsigned char *buffer,int flag)
       { line+=1; len-=1; }
       while (tocopy[0] != 0)
         buffer[ptr++]=(tocopy++)[0];
+      if (token==0xF4)
+        expand=0;
     } else {
       if (token=='"')
         quote=1-quote;
