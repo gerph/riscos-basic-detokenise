@@ -13,10 +13,12 @@ OBJS = \
   main.o \
   memory.o
 
-.PHONY: all links
+.PHONY: all links test
 
 all: bastotxt
 links: $(FILES)
+test: bastotxt
+	python3 test.py
 
 clean:
 	-rm -f *.c *.h VersionNum *.o bastotxt
